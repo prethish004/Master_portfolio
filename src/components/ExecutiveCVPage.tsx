@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Boxes, Mail, Printer, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Boxes, Download, Mail, Printer, SlidersHorizontal } from 'lucide-react';
 import { PortfolioData } from '../data/portfolioData';
+import { downloadExecutiveCvPdf } from '../utils/cvPdf';
 
 interface ExecutiveCVPageProps {
   data: PortfolioData;
@@ -101,9 +102,17 @@ export const ExecutiveCVPage: React.FC<ExecutiveCVPageProps> = ({
                 <Boxes size={15} />
                 Interactive 3D Studio
               </button>
+              <button
+                type="button"
+                className="ql-btn-ghost"
+                onClick={() => downloadExecutiveCvPdf(data, cvAudience)}
+              >
+                <Download size={15} />
+                Download CV (PDF)
+              </button>
               <button type="button" className="ql-btn-ghost" onClick={() => window.print()}>
                 <Printer size={15} />
-                Print / Save PDF
+                Print
               </button>
               <button type="button" className="ql-btn-primary" onClick={() => onSelectHireIn3D()}>
                 <Mail size={15} />
@@ -199,10 +208,20 @@ export const ExecutiveCVPage: React.FC<ExecutiveCVPageProps> = ({
               <div className="cv-stack">
                 {data.projects.map((proj) => (
                   <article key={proj.id} className="cv-entry">
-                    <div className="cv-entry-head">
+                    <div className="cv-entry-title-row">
                       <strong>{proj.title}</strong>
-                      <span>{proj.stack.slice(0, 3).join(' · ')}</span>
+                      {proj.demoLink && (
+                        <a
+                          href={proj.demoLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="cv-verify-link"
+                        >
+                          Repo <ArrowUpRight size={12} />
+                        </a>
+                      )}
                     </div>
+                    <div className="cv-entry-sub">{proj.stack.slice(0, 4).join(' · ')}</div>
                     <p className="cv-entry-text">{proj.outcome}</p>
                   </article>
                 ))}

@@ -2937,16 +2937,16 @@ textarea {
 .cv-page-shell {
   min-height: 100vh;
   background: var(--bg-obsidian);
-  padding: 36px 16px 64px;
+  padding: 20px 16px 36px;
 }
 
 .cv-sheet {
-  max-width: 1020px;
+  max-width: 1040px;
   margin: 0 auto;
   background: var(--bg-paper-card);
   border: 1px solid var(--line-grid);
   border-radius: 8px;
-  padding: clamp(24px, 4vw, 48px);
+  padding: clamp(18px, 2.8vw, 30px) clamp(20px, 3.2vw, 36px);
   box-shadow: 0 12px 36px rgba(27, 31, 35, 0.06);
 }
 
@@ -2954,9 +2954,9 @@ textarea {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
-  padding-bottom: 24px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line-grid);
 }
 
@@ -2964,10 +2964,10 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
   color: var(--status-lime);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .cv-status-dot {
@@ -2979,7 +2979,7 @@ textarea {
 
 .cv-name {
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.65rem, 2.6vw, 2.1rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -2987,17 +2987,17 @@ textarea {
 }
 
 .cv-headline {
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 500;
   color: var(--ink-secondary);
-  margin-top: 6px;
+  margin-top: 3px;
 }
 
 .cv-meta-line {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.73rem;
   color: var(--ink-muted);
-  margin-top: 6px;
+  margin-top: 3px;
 }
 
 .cv-header-actions {
@@ -3008,86 +3008,97 @@ textarea {
 }
 
 .cv-section {
-  padding: 20px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line-grid);
 }
 
 .cv-summary-lead {
-  font-size: 0.96rem;
-  line-height: 1.68;
+  font-size: 0.87rem;
+  line-height: 1.52;
   color: var(--ink-secondary);
-  max-width: 82ch;
+  max-width: 92ch;
 }
 
 .cv-two-col {
   display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 36px;
-  padding-top: 26px;
+  grid-template-columns: 4.8fr 7.2fr;
+  gap: 26px;
+  padding-top: 16px;
 }
 
 .cv-col-left,
 .cv-col-right {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 16px;
 }
 
 .cv-section-title {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
-  padding-bottom: 10px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--line-grid);
-  margin-bottom: 14px;
+  margin-bottom: 9px;
 }
 
 .cv-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
 .cv-entry,
 .cv-service-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .cv-entry-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 2px;
 }
 
-.cv-entry-head strong {
+.cv-entry-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cv-entry-head strong,
+.cv-entry-title-row strong {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--ink-primary);
 }
 
 .cv-entry-head span {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
 .cv-entry-sub {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: var(--ink-secondary);
 }
 
 .cv-entry-text {
-  font-size: 0.85rem;
-  line-height: 1.58;
+  font-size: 0.8rem;
+  line-height: 1.44;
   color: var(--ink-secondary);
 }
 
@@ -3253,6 +3264,9 @@ textarea {
   .no-print {
     display: none !important;
   }
+  html,
+  body,
+  #root,
   .lab-shell,
   .lab-shell.evening-mode {
     --bg-obsidian: #ffffff;
@@ -3268,9 +3282,13 @@ textarea {
     --status-lime: #237455;
     background: #ffffff !important;
     color: #111418 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
   .cv-page-shell {
     background: #ffffff !important;
+    min-height: 0 !important;
     padding: 0 !important;
   }
   .cv-sheet {
@@ -3279,36 +3297,75 @@ textarea {
     padding: 0 !important;
     background: #ffffff !important;
   }
-  .cv-two-col {
-    grid-template-columns: 5fr 7fr !important;
-    gap: 16px !important;
-    padding-top: 12px !important;
+  .cv-header {
+    padding-bottom: 7px !important;
+  }
+  .cv-status-line {
+    font-size: 6.8pt !important;
+    margin-bottom: 2px !important;
   }
   .cv-name {
-    font-size: 18pt !important;
+    font-size: 16pt !important;
   }
   .cv-headline {
-    font-size: 9.5pt !important;
+    font-size: 8.6pt !important;
+    margin-top: 2px !important;
   }
-  .cv-summary-lead {
-    font-size: 8.5pt !important;
-    line-height: 1.4 !important;
+  .cv-meta-line,
+  .cv-contact-bar {
+    font-size: 6.8pt !important;
+    margin-top: 2px !important;
   }
   .cv-section {
-    padding: 8px 0 !important;
+    padding: 6px 0 !important;
+  }
+  .cv-summary-lead {
+    font-size: 7.4pt !important;
+    line-height: 1.32 !important;
+  }
+  .cv-two-col {
+    grid-template-columns: 4.8fr 7.2fr !important;
+    gap: 14px !important;
+    padding-top: 8px !important;
   }
   .cv-col-left,
   .cv-col-right {
-    gap: 12px !important;
+    gap: 8px !important;
+  }
+  .cv-section-title {
+    font-size: 6.9pt !important;
+    padding-bottom: 3px !important;
+    margin-bottom: 5px !important;
   }
   .cv-stack {
-    gap: 8px !important;
+    gap: 5px !important;
+  }
+  .cv-entry-head strong,
+  .cv-entry-title-row strong {
+    font-size: 7.6pt !important;
+    line-height: 1.18 !important;
+  }
+  .cv-entry-head span,
+  .cv-verify-link {
+    font-size: 6.4pt !important;
+  }
+  .cv-entry-sub {
+    font-size: 6.7pt !important;
   }
   .cv-entry-text,
   .cv-bullet-list,
   .cv-skills-grid {
-    font-size: 7.7pt !important;
-    line-height: 1.36 !important;
+    font-size: 6.85pt !important;
+    line-height: 1.26 !important;
+  }
+  .cv-bullet-list {
+    margin-top: 3px !important;
+  }
+  .cv-bullet-list li + li {
+    margin-top: 2px !important;
+  }
+  .cv-skills-grid {
+    gap: 3px !important;
   }
   .cv-entry,
   .cv-block {
@@ -4336,6 +4393,6 @@ textarea {
 }
 
 @page {
-  size: auto;
-  margin: 12mm;
+  size: A4 portrait;
+  margin: 8mm 10mm;
 }

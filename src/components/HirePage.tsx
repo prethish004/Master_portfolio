@@ -31,9 +31,12 @@ export const HirePage: React.FC<HirePageProps> = ({
   const [audience, setAudience] = useState<'freelance' | 'b2b'>('freelance');
   const [selectedServiceId, setSelectedServiceId] = useState<string>(data.services[0].id);
   const [clientName, setClientName] = useState('');
+  const [clientEmail, setClientEmail] = useState('');
   const [clientOrg, setClientOrg] = useState('');
   const [projectGoal, setProjectGoal] = useState(initialGoal);
   const [briefCopied, setBriefCopied] = useState(false);
+  const [sendStatus, setSendStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [sendNote, setSendNote] = useState('');
 
   const freelanceServices = useMemo(
     () => data.services.filter((s) => s.audience === 'FREELANCE'),
@@ -58,6 +61,7 @@ export const HirePage: React.FC<HirePageProps> = ({
   const composedBrief = useMemo(() => {
     const label = audience === 'b2b' ? 'Official Business / B2B Contract' : 'Freelance Project';
     const sender = clientName.trim() || '[Your Name]';
+    const email = clientEmail.trim() || '[Your Email]';
     const org = clientOrg.trim() ? ` (${clientOrg.trim()})` : '';
     const goal =
       projectGoal.trim() ||
@@ -66,9 +70,10 @@ export const HirePage: React.FC<HirePageProps> = ({
       `Engagement Type: ${label}`,
       `Track: ${activeService.title}`,
       `From: ${sender}${org}`,
+      `Reply Email: ${email}`,
       `Project Brief: ${goal}`,
     ].join('\n');
-  }, [audience, activeService.title, clientName, clientOrg, projectGoal]);
+  }, [audience, activeService.title, clientName, clientEmail, clientOrg, projectGoal]);
 
   const handleCopyBrief = async () => {
     try {
@@ -81,14 +86,79 @@ export const HirePage: React.FC<HirePageProps> = ({
     }
   };
 
-  // Anti-scraper: assemble contact URLs only on user click, never rendering raw phone digits in DOM
-  const handleSendEmail = () => {
-    trackPortfolioEvent('hire_contact_click', { method: 'email', audience });
+  const handleOpenMailClient = () => {
+    trackPortfolioEvent('hire_contact_click', { method: 'mailto_fallback', audience });
     const subject = `[${audience === 'b2b' ? 'B2B' : 'Freelance'}] ${activeService.title}`;
     const href = `mailto:${data.profile.email}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(composedBrief)}`;
     window.location.href = href;
+  };
+
+  // Direct email delivery via FormSubmit AJAX API (zero backend required)
+  const handleSendEmail = async () => {
+    const trimmedEmail = clientEmail.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setSendStatus('error');
+      setSendNote('Please enter a valid email address so Prethish can reply to you.');
+      return;
+    }
+
+    setSendStatus('sending');
+    setSendNote('');
+    trackPortfolioEvent('hire_contact_click', { method: 'email_submit', audience });
+
+    const label = audience === 'b2b' ? 'Official Business / B2B Contract' : 'Freelance Project';
+    const subject = `[Portfolio ${audience === 'b2b' ? 'B2B' : 'Freelance'}] ${activeService.title} — ${
+      clientName.trim() || trimmedEmail
+    }`;
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(data.profile.email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: clientName.trim() || 'Portfolio Visitor',
+          email: trimmedEmail,
+          organization: clientOrg.trim() || 'Independent',
+          engagementType: label,
+          track: activeService.title,
+          message:
+            projectGoal.trim() ||
+            'Looking to discuss scope, timeline, and milestones for an AI application.',
+          _subject: subject,
+          _replyto: trimmedEmail,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        success?: string | boolean;
+        message?: string;
+      };
+
+      if (res.ok && (payload.success === true || payload.success === 'true')) {
+        setSendStatus('sent');
+        setSendNote(
+          `Your inquiry has been sent to ${data.profile.email}. You will receive a reply at ${trimmedEmail}.`
+        );
+      } else {
+        setSendStatus('error');
+        setSendNote(
+          payload.message ||
+            'Direct delivery could not complete right now. Please use "Open in Mail App" below.'
+        );
+      }
+    } catch {
+      setSendStatus('error');
+      setSendNote(
+        'Network error while sending. Please use "Open in Mail App" or copy the brief below.'
+      );
+    }
   };
 
   const handleOpenWhatsApp = () => {
@@ -287,6 +357,21 @@ export const HirePage: React.FC<HirePageProps> = ({
               </label>
 
               <label className="hire-label">
+                <span>Your Email *</span>
+                <input
+                  type="email"
+                  required
+                  className="ql-input"
+                  value={clientEmail}
+                  onChange={(e) => {
+                    setClientEmail(e.target.value);
+                    if (sendStatus !== 'idle') setSendStatus('idle');
+                  }}
+                  placeholder="alex@company.com"
+                />
+              </label>
+
+              <label className="hire-label">
                 <span>Company / Team (optional)</span>
                 <input
                   className="ql-input"
@@ -308,11 +393,53 @@ export const HirePage: React.FC<HirePageProps> = ({
               </label>
             </div>
 
+            {sendStatus !== 'idle' && (
+              <div
+                role="status"
+                style={{
+                  marginTop: 12,
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  fontSize: '0.82rem',
+                  lineHeight: 1.45,
+                  border:
+                    sendStatus === 'sent'
+                      ? '1px solid rgba(74, 222, 128, 0.4)'
+                      : sendStatus === 'error'
+                      ? '1px solid rgba(248, 113, 113, 0.45)'
+                      : '1px solid rgba(148, 163, 184, 0.35)',
+                  background:
+                    sendStatus === 'sent'
+                      ? 'rgba(22, 101, 52, 0.28)'
+                      : sendStatus === 'error'
+                      ? 'rgba(127, 29, 29, 0.28)'
+                      : 'rgba(30, 41, 59, 0.4)',
+                  color: '#eef2f6',
+                }}
+              >
+                {sendStatus === 'sending' ? 'Sending brief directly...' : sendNote}
+              </div>
+            )}
+
             <div className="hire-form-actions">
-              <button type="button" className="ql-btn-primary" onClick={handleSendEmail}>
+              <button
+                type="button"
+                className="ql-btn-primary"
+                onClick={handleSendEmail}
+                disabled={sendStatus === 'sending'}
+              >
                 <Mail size={15} />
-                Send Brief via Email
+                {sendStatus === 'sending'
+                  ? 'Sending...'
+                  : sendStatus === 'sent'
+                  ? 'Send Another Brief'
+                  : 'Send Brief Directly'}
                 <ArrowUpRight size={14} />
+              </button>
+
+              <button type="button" className="ql-btn-ghost" onClick={handleOpenMailClient}>
+                <Mail size={14} />
+                Open in Mail App
               </button>
 
               {data.profile.whatsappNumber.replace(/[^0-9]/g, '').length > 0 && (
